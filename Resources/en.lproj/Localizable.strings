@@ -118,3 +118,6 @@
 "This app includes AI-powered features." = "This app includes AI-powered features.";
 "Step number (N)" = "Step number (N)";
 "Numbered step: click to place 1, 2, 3…" = "Numbered step: click to place 1, 2, 3…";
+"Launch at Login" = "Launch at Login";
+"Could not change Launch at Login" = "Could not change Launch at Login";
+"Allow ZoomDNZ in System Settings › General › Login Items." = "Allow ZoomDNZ in System Settings › General › Login Items.";

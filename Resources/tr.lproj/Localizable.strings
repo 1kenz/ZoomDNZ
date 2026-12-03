@@ -118,3 +118,6 @@
 "This app includes AI-powered features." = "Bu uygulama yapay zekâ destekli özellikler içerir.";
 "Step number (N)" = "Adım numarası (N)";
 "Numbered step: click to place 1, 2, 3…" = "Numaralı adım: 1, 2, 3… yerleştirmek için tıklayın";
+"Launch at Login" = "Oturum açıldığında başlat";
+"Could not change Launch at Login" = "Oturum açıldığında başlatma değiştirilemedi";
+"Allow ZoomDNZ in System Settings › General › Login Items." = "Sistem Ayarları › Genel › Oturum Açma Öğeleri bölümünde ZoomDNZ'ye izin verin.";

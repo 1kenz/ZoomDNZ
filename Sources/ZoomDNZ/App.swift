@@ -46,8 +46,9 @@ private struct HotKeySpec {
 }
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
+    private var loginItem: NSMenuItem!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -80,10 +81,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         perm.image = NSImage(systemSymbolName: "lock.shield", accessibilityDescription: nil)
         menu.addItem(perm)
         menu.addItem(.separator())
+        loginItem = NSMenuItem(title: L("Launch at Login"), action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
+        loginItem.image = NSImage(systemSymbolName: "power", accessibilityDescription: nil)
+        loginItem.state = LoginItem.isEnabled ? .on : .off
+        menu.addItem(loginItem)
+        menu.addItem(.separator())
         let about = NSMenuItem(title: String(format: L("About %@"), "ZoomDNZ"), action: #selector(showAbout), keyEquivalent: "")
         about.image = NSImage(systemSymbolName: "info.circle", accessibilityDescription: nil)
         menu.addItem(about)
         menu.addItem(NSMenuItem(title: L("Quit ZoomDNZ"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.delegate = self
         statusItem.menu = menu
 
         // Show the shortcut list once on first launch.
@@ -130,5 +137,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func showAbout() { AboutWindow.show() }
 
     @objc private func openPermission() { Permissions.openSettings() }
+
+    /// Keeps the checkmark in step with System Settings > General > Login Items.
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        loginItem?.state = LoginItem.isEnabled ? .on : .off
+    }
+
+    @objc private func toggleLaunchAtLogin() {
+        if let failure = LoginItem.setEnabled(!LoginItem.isEnabled) {
+            Alerts.error(L("Could not change Launch at Login"), failure)
+        } else if LoginItem.needsApproval {
+            Alerts.error(L("Launch at Login"), L("Allow ZoomDNZ in System Settings › General › Login Items."))
+            LoginItem.openSettings()
+        }
+        loginItem.state = LoginItem.isEnabled ? .on : .off
+    }
 }
 // ref: beaafcd787c3e05bd028d0a760618fe3⁠​‍⁠‍⁠⁠‍‍‍‍‍⁠⁠⁠​⁠‌‌⁠‍​‌⁠⁠​​⁠⁠‍​​‌‌‍⁠⁠‌​​​‍‍​⁠‌​​‍‍‌⁠‌‍​​‌‍​‌‍​⁠⁠⁠‍​⁠

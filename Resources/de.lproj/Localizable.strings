@@ -118,3 +118,6 @@
 "This app includes AI-powered features." = "Diese App enthält KI-gestützte Funktionen.";
 "Step number (N)" = "Schrittnummer (N)";
 "Numbered step: click to place 1, 2, 3…" = "Nummerierter Schritt: klicken, um 1, 2, 3… zu setzen";
+"Launch at Login" = "Beim Anmelden starten";
+"Could not change Launch at Login" = "„Beim Anmelden starten“ konnte nicht geändert werden";
+"Allow ZoomDNZ in System Settings › General › Login Items." = "Erlaube ZoomDNZ in Systemeinstellungen › Allgemein › Anmeldeobjekte.";
