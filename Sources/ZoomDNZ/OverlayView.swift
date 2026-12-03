@@ -420,26 +420,56 @@ final class OverlayView: NSView, NSTextFieldDelegate {
         styleBar.isHidden = (phase != .editing) || tool == .move
     }
 
+    /// Places the three bars so that none covers another. The action bar (copy, save, close) has
+    /// priority; the style bar and the tool bar move to the next free spot when the screen edge
+    /// or a small selection would make them overlap it.
     private func layoutBars() {
         guard phase == .editing else { return }
         let m: CGFloat = 8
-        var tx = selection.maxX + m
-        if tx + toolBar.frame.width > bounds.width - 4 { tx = selection.minX - m - toolBar.frame.width }
-        if tx < 4 { tx = bounds.width - toolBar.frame.width - 12 }
-        let ty = max(4, min(selection.minY, bounds.height - toolBar.frame.height - 4))
-        toolBar.setFrameOrigin(CGPoint(x: tx, y: ty))
+        let gap: CGFloat = 6
 
+        func clamped(_ o: CGPoint, _ size: CGSize) -> CGRect {
+            let x = max(4, min(o.x, bounds.width - size.width - 4))
+            let y = max(4, min(o.y, bounds.height - size.height - 4))
+            return CGRect(origin: CGPoint(x: x, y: y), size: size)
+        }
+        func firstFree(_ candidates: [CGRect], avoiding obstacles: [CGRect]) -> CGRect {
+            candidates.first { c in !obstacles.contains { $0.insetBy(dx: -3, dy: -3).intersects(c) } } ?? candidates[0]
+        }
+
+        // 1. Action bar: below the selection, else above it, else inside its bottom edge.
+        let aSize = actionBar.frame.size
         var ay = selection.maxY + m
         var below = true
-        if ay + actionBar.frame.height > bounds.height - 4 { ay = selection.minY - m - actionBar.frame.height; below = false }
-        if ay < 4 { ay = selection.maxY - actionBar.frame.height - m; below = true }
-        let ax = max(4, min(selection.maxX - actionBar.frame.width, bounds.width - actionBar.frame.width - 4))
-        actionBar.setFrameOrigin(CGPoint(x: ax, y: ay))
+        if ay + aSize.height > bounds.height - 4 { ay = selection.minY - m - aSize.height; below = false }
+        if ay < 4 { ay = selection.maxY - aSize.height - m; below = true }
+        let aRect = clamped(CGPoint(x: selection.maxX - aSize.width, y: ay), aSize)
+        actionBar.setFrameOrigin(aRect.origin)
 
-        var sy = below ? ay + actionBar.frame.height + 6 : ay - styleBar.frame.height - 6
-        sy = max(4, min(sy, bounds.height - styleBar.frame.height - 4))
-        let sx = max(4, min(ax + actionBar.frame.width - styleBar.frame.width, bounds.width - styleBar.frame.width - 4))
-        styleBar.setFrameOrigin(CGPoint(x: sx, y: sy))
+        // 2. Style bar (colors, thickness): beyond the action bar, then on its other side, then beside it.
+        let sSize = styleBar.frame.size
+        let sx = aRect.maxX - sSize.width
+        let beyondY = below ? aRect.maxY + gap : aRect.minY - gap - sSize.height
+        let nearY = below ? aRect.minY - gap - sSize.height : aRect.maxY + gap
+        let sRect = firstFree([
+            clamped(CGPoint(x: sx, y: beyondY), sSize),
+            clamped(CGPoint(x: sx, y: nearY), sSize),
+            clamped(CGPoint(x: aRect.minX - gap - sSize.width, y: aRect.midY - sSize.height / 2), sSize),
+            clamped(CGPoint(x: aRect.maxX + gap, y: aRect.midY - sSize.height / 2), sSize)
+        ], avoiding: [aRect])
+        styleBar.setFrameOrigin(sRect.origin)
+
+        // 3. Tool bar: right of the selection, then left, then inside its top corners.
+        let tSize = toolBar.frame.size
+        var obstacles = [aRect]
+        if !styleBar.isHidden { obstacles.append(sRect) }
+        let tRect = firstFree([
+            clamped(CGPoint(x: selection.maxX + m, y: selection.minY), tSize),
+            clamped(CGPoint(x: selection.minX - m - tSize.width, y: selection.minY), tSize),
+            clamped(CGPoint(x: selection.maxX - tSize.width - m, y: selection.minY + m), tSize),
+            clamped(CGPoint(x: selection.minX + m, y: selection.minY + m), tSize)
+        ], avoiding: obstacles)
+        toolBar.setFrameOrigin(tRect.origin)
     }
 
     @objc private func toolTapped(_ s: NSButton) {
