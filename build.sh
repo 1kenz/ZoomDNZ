@@ -1,10 +1,22 @@
 #!/bin/bash
-# ZoomDNZ: build a universal (arm64 + x86_64) .app bundle⁠​‍⁠‌‌⁠⁠‍⁠‍‍⁠‍‌​‌⁠⁠‍⁠⁠‌‌‍⁠⁠‍‍⁠‌⁠‍⁠‍⁠​‌⁠⁠‌​​⁠​‍​‍​​‍​‍⁠⁠‍‍⁠⁠⁠⁠‍‌‌⁠‌‌​
+# ZoomDNZ: build the .app bundle (universal arm64 + x86_64 when full Xcode is present, otherwise native)⁠​‍⁠‌‌⁠⁠‍⁠‍‍⁠‍‌​‌⁠⁠‍⁠⁠‌‌‍⁠⁠‍‍⁠‌⁠‍⁠‍⁠​‌⁠⁠‌​​⁠​‍​‍​​‍​‍⁠⁠‍‍⁠⁠⁠⁠‍‌‌⁠‌‌​
 set -euo pipefail
 cd "$(dirname "$0")"
 
-swift build -c release --arch arm64 --arch x86_64
-BIN="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/ZoomDNZ"
+# Architectures: ARCHS=universal | native | auto (default).
+# A universal build needs full Xcode; with only the Command Line Tools it fails, so "auto" falls back to this Mac's architecture.
+ARCHS="${ARCHS:-auto}"
+if [ "$ARCHS" = "auto" ]; then
+  if xcrun --find xcodebuild >/dev/null 2>&1 && xcodebuild -version >/dev/null 2>&1; then ARCHS=universal; else ARCHS=native; fi
+fi
+ARCH_FLAGS=""
+[ "$ARCHS" = "universal" ] && ARCH_FLAGS="--arch arm64 --arch x86_64"
+echo "Building for: $ARCHS"
+
+# shellcheck disable=SC2086
+swift build -c release $ARCH_FLAGS
+# shellcheck disable=SC2086
+BIN="$(swift build -c release $ARCH_FLAGS --show-bin-path)/ZoomDNZ"
 [ -f "$BIN" ] || { echo "Built binary not found: $BIN"; exit 1; }
 
 APP="build/ZoomDNZ.app"

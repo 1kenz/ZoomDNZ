@@ -59,7 +59,19 @@ The complete list is in the menu bar icon → **Shortcuts…**
 ## Requirements
 
 - macOS 14 or later, Apple Silicon or Intel
-- Xcode Command Line Tools to build (`xcode-select --install`)
+- Xcode Command Line Tools to build (the installer sets them up for you)
+
+## Install
+
+One command installs everything: it checks macOS, installs Apple's Command Line Tools if they are missing, builds the app on your Mac and puts it in `/Applications`.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/1kenz/ZoomDNZ/main/install.sh | bash
+```
+
+No Terminal experience? Download the repository as a ZIP, unzip it and double-click `Install ZoomDNZ.command` (the first time: right-click, then Open).
+
+To remove the app: `curl -fsSL https://raw.githubusercontent.com/1kenz/ZoomDNZ/main/install.sh | bash -s -- --uninstall`
 
 ## Build from source
 
